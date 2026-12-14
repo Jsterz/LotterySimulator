@@ -49,7 +49,9 @@
   -->
   <Target Name="CleanCompiledOutputs" AfterTargets="Clean">
     <ItemGroup>
-      <_BinRootFile Include="$(MSBuildProjectDirectory)\bin\*;&#xA;                             $(MSBuildProjectDirectory)\bin\Debug\*;&#xA;                             $(MSBuildProjectDirectory)\bin\Release\*" />
+      <_BinRootFile Include="$(MSBuildProjectDirectory)\bin\*;
+                            $(MSBuildProjectDirectory)\bin\Debug\*;
+                            $(MSBuildProjectDirectory)\bin\Release\*" />
       <_BinOtherDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin'))" Exclude="$(MSBuildProjectDirectory)\bin\Debug;$(MSBuildProjectDirectory)\bin\Release" Condition="Exists('$(MSBuildProjectDirectory)\bin')" />
       <_BinOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Debug'))" Condition="Exists('$(MSBuildProjectDirectory)\bin\Debug')" />
       <_BinOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Release'))" Condition="Exists('$(MSBuildProjectDirectory)\bin\Release')" />

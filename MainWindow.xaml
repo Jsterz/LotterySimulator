@@ -7,7 +7,7 @@
         Icon="Assets/icon.ico"
         Title="{Binding WindowTitle}"
         Height="1000" Width="1100"
-        MinHeight="900" MinWidth="980"
+        MinHeight="760" MinWidth="860"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         Background="{StaticResource AppBackgroundBrush}"
@@ -317,21 +317,28 @@
 
         <!-- Header -->
         <Grid Grid.Row="0" Margin="0,0,0,18">
-            <StackPanel>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
                 <TextBlock Text="AUSTRALIAN LOTTERY SIMULATOR"
                            FontSize="11" FontWeight="Bold"
                            Foreground="{StaticResource AccentGoldBrush}" />
                 <TextBlock Text="{Binding GameName}"
                            FontSize="30" FontWeight="SemiBold"
                            Foreground="{StaticResource TextPrimaryBrush}"
-                           Margin="0,2,0,0" />
+                           Margin="0,2,0,0"
+                           TextWrapping="Wrap" />
                 <TextBlock Text="{Binding GameSubtitle}"
                            FontSize="12.5"
                            Foreground="{StaticResource TextSecondaryBrush}"
-                           Margin="0,4,0,0" />
+                           Margin="0,4,0,0"
+                           TextWrapping="Wrap" />
             </StackPanel>
 
-            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
                 <TextBlock Text="GAME" Style="{StaticResource SectionLabelStyle}"
                            HorizontalAlignment="Right" Margin="0,0,4,6" />
                 <Border Background="{StaticResource InsetBrush}" BorderBrush="#1E293B"
@@ -542,7 +549,7 @@
             <Border Background="{StaticResource CardBrush}"
                     BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
                     CornerRadius="14" Padding="22,18" Margin="0,0,14,0"
-                    MinWidth="460" MaxWidth="580">
+                    MinWidth="300">
                 <StackPanel>
                     <Grid>
                         <TextBlock Text="TICKET GENERATOR" Style="{StaticResource SectionLabelStyle}"
@@ -605,7 +612,8 @@
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </Grid>
 
-                <UniformGrid Grid.Row="2" Columns="3" Margin="0,16,0,0">
+                <!-- Stat cards: wrap so they stay nicely aligned at any window width. -->
+                <WrapPanel Grid.Row="2" Margin="0,16,0,0" ItemWidth="250" ItemHeight="95">
                     <Border Background="{StaticResource InsetBrush}" BorderBrush="#1B2436"
                             BorderThickness="1" CornerRadius="10" Padding="15,11" Margin="0,0,10,10">
                         <StackPanel>
@@ -651,7 +659,7 @@
                                        Foreground="{Binding NetBrush}" />
                         </StackPanel>
                     </Border>
-                </UniformGrid>
+                </WrapPanel>
             </Grid>
         </Border>
 
