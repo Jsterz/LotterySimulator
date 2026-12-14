@@ -349,20 +349,15 @@
             </StackPanel>
         </Grid>
 
-        <!-- Winning numbers -->
-        <Border Grid.Row="1" Background="{StaticResource CardBrush}"
-                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                CornerRadius="14" Padding="22,18" Margin="0,0,0,14">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <!-- Fixed minimum keeps the ticket generator in place as ball counts change between games. -->
-                    <ColumnDefinition Width="Auto" MinWidth="620" />
-                    <ColumnDefinition Width="1" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
+        <!-- Winning numbers + ticket generator: separate cards in a WrapPanel, so the
+             ticket generator wraps below the winning numbers instead of being cut
+             off when the window is narrowed. -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,14">
+            <Border Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    CornerRadius="14" Padding="22,18" Margin="0,0,14,14">
                 <!-- Winning numbers -->
-                <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                <StackPanel>
                     <Grid>
                         <TextBlock Text="WINNING NUMBERS" Style="{StaticResource SectionLabelStyle}"
                                    VerticalAlignment="Center" />
@@ -539,11 +534,16 @@
                         </StackPanel>
                     </Grid>
                 </StackPanel>
+            </Border>
 
-                <Border Grid.Column="1" Background="{StaticResource CardBorderBrush}" Margin="0,2,0,2" />
-
-                <!-- Ticket generator for the game currently selected in the simulator -->
-                <StackPanel Grid.Column="2" Margin="20,0,0,0">
+            <!-- Ticket generator for the game currently selected in the simulator.
+                 MinWidth fits its controls without clipping; MaxWidth caps its
+                 desired width so the WrapPanel can sit it beside the winning numbers. -->
+            <Border Background="{StaticResource CardBrush}"
+                    BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                    CornerRadius="14" Padding="22,18" Margin="0,0,14,0"
+                    MinWidth="460" MaxWidth="580">
+                <StackPanel>
                     <Grid>
                         <TextBlock Text="TICKET GENERATOR" Style="{StaticResource SectionLabelStyle}"
                                    VerticalAlignment="Center" />
@@ -556,8 +556,8 @@
                                     ContentTemplate="{StaticResource TicketGeneratorPanelTemplate}"
                                     Margin="0,10,0,0" />
                 </StackPanel>
-            </Grid>
-        </Border>
+            </Border>
+        </WrapPanel>
 
         <!-- Controls and stats -->
         <Border Grid.Row="2" Background="{StaticResource CardBrush}"
