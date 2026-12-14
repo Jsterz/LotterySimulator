@@ -38,6 +38,12 @@
     bin\Debug and bin\Release themselves are kept (and only emptied): a terminal or
     Explorer window may be sitting in one of them, and Windows cannot delete a folder
     that is a process's current directory.
+
+    obj\ is emptied the same way, except for the NuGet restore artifacts
+    (project.assets.json, project.nuget.cache, *.nuget.g.props/targets).
+    Those must survive Clean: a Build that follows Clean in Visual Studio /
+    MSBuild runs no restore, so deleting them fails with NETSDK1004
+    (dotnet build masked this by restoring implicitly).
   -->
   <Target Name="CleanCompiledOutputs" AfterTargets="Clean">
     <ItemGroup>
@@ -45,9 +51,11 @@
       <_BinOtherDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin'))" Exclude="$(MSBuildProjectDirectory)\bin\Debug;$(MSBuildProjectDirectory)\bin\Release" Condition="Exists('$(MSBuildProjectDirectory)\bin')" />
       <_BinOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Debug'))" Condition="Exists('$(MSBuildProjectDirectory)\bin\Debug')" />
       <_BinOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Release'))" Condition="Exists('$(MSBuildProjectDirectory)\bin\Release')" />
+      <_ObjOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\obj'))" Condition="Exists('$(MSBuildProjectDirectory)\obj')" />
+      <_ObjOutputFile Include="$(MSBuildProjectDirectory)\obj\*" Exclude="$(MSBuildProjectDirectory)\obj\project.assets.json;$(MSBuildProjectDirectory)\obj\project.nuget.cache;$(MSBuildProjectDirectory)\obj\*.nuget.g.props;$(MSBuildProjectDirectory)\obj\*.nuget.g.targets" Condition="Exists('$(MSBuildProjectDirectory)\obj')" />
     </ItemGroup>
-    <Delete Files="@(_BinRootFile)" />
-    <RemoveDir Directories="@(_BinOtherDirectory);@(_BinOutputDirectory);&#xA;                            $(MSBuildProjectDirectory)\obj" />
+    <Delete Files="@(_BinRootFile);@(_ObjOutputFile)" />
+    <RemoveDir Directories="@(_BinOtherDirectory);@(_BinOutputDirectory);@(_ObjOutputDirectory)" />
   </Target>
 
   <!--
