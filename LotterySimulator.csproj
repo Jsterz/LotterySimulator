@@ -24,9 +24,11 @@
     That executable is self-contained (it includes the .NET runtime and all WPF
     assemblies), so it runs on a Windows x64 machine without .NET installed and
     without any companion files. The normal build output is kept for debugging.
+    EnableCompressionInSingleFile keeps the bundled assemblies Brotli-compressed
+    inside the exe, roughly halving its size.
   -->
   <Target Name="CreateSingleFileExe" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(SingleFileBuild)' != 'true' and '$(DesignTimeBuild)' != 'true'">
-    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" Properties="Configuration=Release;SingleFileBuild=true;RuntimeIdentifier=win-x64;SelfContained=true;PublishSingleFile=true;IncludeNativeLibrariesForSelfExtract=true;DebugType=none;PublishDir=$(MSBuildProjectDirectory)/bin/Release/" />
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" Properties="Configuration=Release;SingleFileBuild=true;RuntimeIdentifier=win-x64;SelfContained=true;PublishSingleFile=true;EnableCompressionInSingleFile=true;IncludeNativeLibrariesForSelfExtract=true;DebugType=none;PublishDir=$(MSBuildProjectDirectory)/bin/Release/" />
   </Target>
 
   <!--

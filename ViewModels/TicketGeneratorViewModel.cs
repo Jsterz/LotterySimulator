@@ -221,7 +221,7 @@ public sealed class TicketGeneratorViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            RecentStatusText = $"The Lott blocked the fetch — enter the numbers below. ({ex.Message})";
+            RecentStatusText = $"The Lott blocked the fetch: enter the numbers below. ({ex.Message})";
         }
         finally
         {

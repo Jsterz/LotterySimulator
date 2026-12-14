@@ -62,8 +62,8 @@ public sealed class TierRowViewModel : ObservableObject
     }
 
     public string CountText => Count.ToString("N0", Au);
-    public string PrizeText => HasDraw ? PrizePerWinner.ToString("C0", Au) : "—";
-    public string PayoutText => HasDraw ? (Count * PrizePerWinner).ToString("C0", Au) : "—";
+    public string PrizeText => HasDraw ? PrizePerWinner.ToString("C0", Au) : "-";
+    public string PayoutText => HasDraw ? (Count * PrizePerWinner).ToString("C0", Au) : "-";
     public long TotalPayout => Count * PrizePerWinner;
     public bool IsJackpotWinner => Division == 1 && Count > 0;
 }

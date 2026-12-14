@@ -3,12 +3,12 @@
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D6?logo=windows&logoColor=white)
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 
-A WPF app that simulates **TattsLotto**, **Oz Lotto** and **Powerball** — predicting winners, prizes and payouts at full speed.
+A WPF app that simulates **TattsLotto**, **Oz Lotto** and **Powerball**: predicting winners, prizes and payouts at full speed.
 
 ## How it works
 
 1. Pick a game with the **Game** selector.
-2. Press **Simulate** — a winning draw is picked and random tickets are generated flat-out.
+2. Press **Simulate**: a winning draw is picked and random tickets are generated flat-out.
 3. Watch winners and payouts tally up per division. It stops automatically on a **Division 1** win, or press **Stop** any time.
 
 **On screen:**
@@ -29,7 +29,7 @@ A WPF app that simulates **TattsLotto**, **Oz Lotto** and **Powerball** — pred
 > Odds are calculated from the division rules (not hard-coded) and match the official tables. Lower divisions pay typical fixed amounts, randomised per draw.
 
 <details>
-<summary><b>TattsLotto odds</b> — overall 1 in 42</summary>
+<summary><b>TattsLotto odds</b> (overall 1 in 42)</summary>
 
 | Division | Match requirement | Odds (1 in) |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ A WPF app that simulates **TattsLotto**, **Oz Lotto** and **Powerball** — pred
 </details>
 
 <details>
-<summary><b>Oz Lotto odds</b> — overall 1 in 51</summary>
+<summary><b>Oz Lotto odds</b> (overall 1 in 51)</summary>
 
 | Division | Match requirement | Odds (1 in) |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ A WPF app that simulates **TattsLotto**, **Oz Lotto** and **Powerball** — pred
 </details>
 
 <details>
-<summary><b>Powerball odds</b> — overall 1 in 44</summary>
+<summary><b>Powerball odds</b> (overall 1 in 44)</summary>
 
 | Division | Match requirement | Odds (1 in) |
 | --- | --- | --- |
@@ -81,15 +81,15 @@ A WPF app that simulates **TattsLotto**, **Oz Lotto** and **Powerball** — pred
 | **Game** | Switch between TattsLotto, Oz Lotto and Powerball. Switching mid-simulation stops it and resets the tallies. |
 | **Simulate / Stop** | One button: starts a draw and generates tickets at full speed (a Division 1 winner typically lands in ~1–10 s), then becomes **Stop**. No speed selector. |
 | **Winning numbers** | Leave blank for a random draw, or type your own balls (**Tab** to move, **Random** to fill, **Clear** to reset). |
-| **Division 1 prize** | Use the real advertised jackpot instead of a random one — accepts `6000000`, `$6,000,000`, `6M`. Remembered per game; editable live while running. **Auto** returns to random. |
+| **Division 1 prize** | Use the real advertised jackpot instead of a random one; it accepts `6000000`, `$6,000,000`, `6M`. Remembered per game; editable live while running. **Auto** returns to random. |
 | **Check site** | Opens the official TattsLotto page. Its live jackpot can't be fetched reliably, hence the editable field above. |
 
 ## Ticket generator
 
 A quick-pick generator beside the winning numbers, always for the currently selected game:
 
-- **Generate ticket** — standard count (6 for TattsLotto, 7 for Oz Lotto/Powerball)
-- **− / +** — add numbers for a system ticket (e.g. 8 TattsLotto numbers = 28 standard games); the summary shows games covered and cost
+- **Generate ticket**: standard count (6 for TattsLotto, 7 for Oz Lotto/Powerball)
+- **− / +**: add numbers for a system ticket (e.g. 8 TattsLotto numbers = 28 standard games); the summary shows games covered and cost
 - 🔴 Powerball tickets also draw a Powerball from the separate 1–20 barrel
 - Each game's count and last ticket are remembered when switching games
 
@@ -99,13 +99,10 @@ A quick-pick generator beside the winning numbers, always for the currently sele
 
 | Source | Acceptance rate |
 | --- | --- |
-| Latest draw | 50% — or set to **ignore** |
+| Latest draw | 50%, or set to **ignore** |
 | Previous draw | 25% or 50% |
 | In both draws | Lower of the two rates |
 
 - Numbers are fetched from The Lott's public results (`https://www.thelott.com/tattslotto/results`) via `WinHttpHandler` and shown under the controls; weighted summaries are marked `weighted`
 - If the fetch is blocked, type them yourself as `latest numbers | previous numbers` and press **Use entered**
 
-## Adding another game
-
-Add a definition in `Games/` (same `LotteryGame` / `PrizeDivision` shape) and register it in `Games/GameCatalog.cs` — the odds calculator and simulation engine need no changes. `BonusKind` covers both supplementary numbers from the main barrel and a separate bonus ball with its own pool.

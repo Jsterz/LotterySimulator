@@ -23,7 +23,7 @@ public sealed class SingleInstanceService : IDisposable
     private const string MutexName = "LotterySimulator_SingleInstance";
     private const string PipeName = "LotterySimulator_ActivateInstance";
 
-    // Every game title is "Australian Lottery Simulator — {game}" (see MainViewModel.WindowTitle).
+    // Every game title is "Australian Lottery Simulator - {game}" (see MainViewModel.WindowTitle).
     private const string WindowTitlePrefix = "Australian Lottery Simulator";
 
     private const int ConnectTimeoutMilliseconds = 200;

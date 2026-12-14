@@ -33,7 +33,7 @@ public sealed class MainViewModel : ObservableObject
     private Brush _netBrush = IdleBrush;
     private string _tierSummaryText = "No tickets played yet";
     private string _division1PrizeText = "Auto";
-    private string _statusText = "Ready — press Simulate to draw the winning numbers.";
+    private string _statusText = "Ready: press Simulate to draw the winning numbers.";
     private Brush _statusBrush = IdleBrush;
 
     public MainViewModel()
@@ -53,7 +53,7 @@ public sealed class MainViewModel : ObservableObject
         _timer.Tick += OnTick;
     }
 
-    public string WindowTitle => $"Australian Lottery Simulator — {_game.Name}";
+    public string WindowTitle => $"Australian Lottery Simulator - {_game.Name}";
     public string GameName => _game.Name;
     public string GameSubtitle => _game.Subtitle;
     public string BonusLabel => _game.BonusLabel;
@@ -169,7 +169,7 @@ public sealed class MainViewModel : ObservableObject
         Division1PrizeText = _division1Overrides.TryGetValue(key, out int overridePrize)
             ? FormatMoney(overridePrize)
             : "Auto";
-        SetStatus($"Ready — {_game.Name} selected. Press Simulate to draw the winning numbers.", IdleBrush);
+        SetStatus($"Ready: {_game.Name} selected. Press Simulate to draw the winning numbers.", IdleBrush);
 
         OnPropertyChanged(nameof(WindowTitle));
         OnPropertyChanged(nameof(GameName));
@@ -206,8 +206,8 @@ public sealed class MainViewModel : ObservableObject
         TierSummaryText = "0 winning tickets · $0 total payout";
         SetStatus(
             manualDraw is null
-                ? "Simulating — generating random tickets…"
-                : "Simulating — using your winning numbers…",
+                ? "Simulating: generating random tickets…"
+                : "Simulating: using your winning numbers…",
             RunningBrush);
 
         IsRunning = true;
@@ -237,7 +237,7 @@ public sealed class MainViewModel : ObservableObject
 
         if (!TryParsePrize(input, out int prize))
         {
-            SetStatus("Invalid prize — enter a dollar amount (e.g. 6000000 or $6,000,000).", LostBrush);
+            SetStatus("Invalid prize: enter a dollar amount (e.g. 6000000 or $6,000,000).", LostBrush);
             return;
         }
 
@@ -281,7 +281,7 @@ public sealed class MainViewModel : ObservableObject
         LotteryDraw draw = LotteryDraw.Create(_game, Random.Shared, GetDivision1Override());
         FillManualBalls(draw);
 
-        SetStatus("Random winning numbers generated — press Simulate to use them, or Clear to draw automatically.", IdleBrush);
+        SetStatus("Random winning numbers generated: press Simulate to use them, or Clear to draw automatically.", IdleBrush);
     }
 
     /// <summary>Clears the manual draw so the next simulation generates its own numbers.</summary>
@@ -299,7 +299,7 @@ public sealed class MainViewModel : ObservableObject
         foreach (DrawBallInputViewModel ball in ManualBonusBalls)
             ball.Text = string.Empty;
 
-        SetStatus("Winning numbers cleared — Simulate will draw them randomly.", IdleBrush);
+        SetStatus("Winning numbers cleared: Simulate will draw them randomly.", IdleBrush);
     }
 
     public void Shutdown()
