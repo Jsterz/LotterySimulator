@@ -1,0 +1,67 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <!-- Restore win-x64 assets so the single-file publish below can run without a second restore. -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Net.Http.WinHttpHandler" Version="11.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\icon.ico" />
+  </ItemGroup>
+
+  <!--
+    A Release build also emits bin\Release\LotterySimulator.exe.
+    That executable is self-contained (it includes the .NET runtime and all WPF
+    assemblies), so it runs on a Windows x64 machine without .NET installed and
+    without any companion files. The normal build output is kept for debugging.
+  -->
+  <Target Name="CreateSingleFileExe" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' and '$(SingleFileBuild)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" Properties="Configuration=Release;SingleFileBuild=true;RuntimeIdentifier=win-x64;SelfContained=true;PublishSingleFile=true;IncludeNativeLibrariesForSelfExtract=true;DebugType=none;PublishDir=$(MSBuildProjectDirectory)/bin/Release/" />
+  </Target>
+
+  <!--
+    Visual Studio's normal Clean only knows about the standard build outputs, so the
+    published single-file exe and the RID-specific staging folders would otherwise
+    survive. Remove every compiled artefact (including the .exe) for both
+    configurations when the project is cleaned.
+
+    bin\Debug and bin\Release themselves are kept (and only emptied): a terminal or
+    Explorer window may be sitting in one of them, and Windows cannot delete a folder
+    that is a process's current directory.
+  -->
+  <Target Name="CleanCompiledOutputs" AfterTargets="Clean">
+    <ItemGroup>
+      <_BinRootFile Include="$(MSBuildProjectDirectory)\bin\*;&#xA;                             $(MSBuildProjectDirectory)\bin\Debug\*;&#xA;                             $(MSBuildProjectDirectory)\bin\Release\*" />
+      <_BinOtherDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin'))" Exclude="$(MSBuildProjectDirectory)\bin\Debug;$(MSBuildProjectDirectory)\bin\Release" Condition="Exists('$(MSBuildProjectDirectory)\bin')" />
+      <_BinOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Debug'))" Condition="Exists('$(MSBuildProjectDirectory)\bin\Debug')" />
+      <_BinOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Release'))" Condition="Exists('$(MSBuildProjectDirectory)\bin\Release')" />
+    </ItemGroup>
+    <Delete Files="@(_BinRootFile)" />
+    <RemoveDir Directories="@(_BinOtherDirectory);@(_BinOutputDirectory);&#xA;                            $(MSBuildProjectDirectory)\obj" />
+  </Target>
+
+  <!--
+    After a Clean, Visual Studio immediately runs a design-time build for IntelliSense.
+    That recreates the framework-specific output folders (bin\Release\net10.0-windows
+    and bin\Debug\net10.0-windows) even though they contain no build output. Remove
+    those empty subfolders again so a clean solution leaves bin\Debug and bin\Release
+    empty. Only the empty framework folder is removed, so real build output is untouched.
+  -->
+  <Target Name="RemoveEmptyDesignTimeOutput" AfterTargets="Compile;Build" Condition="'$(DesignTimeBuild)' == 'true'">
+    <ItemGroup>
+      <_DesignTimeOutputFile Include="$(OutputPath)**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(OutputPath)" Condition="'@(_DesignTimeOutputFile)' == ''" />
+  </Target>
+
+</Project>
