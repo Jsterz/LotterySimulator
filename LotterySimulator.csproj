@@ -33,47 +33,98 @@
 
   <!--
     Visual Studio's normal Clean only knows about the standard build outputs, so the
-    published single-file exe and the RID-specific staging folders would otherwise
-    survive. Remove every compiled artefact (including the .exe) for both
-    configurations when the project is cleaned.
+    published single-file exe, the win-x64 staging folders and the remaining files
+    under bin\ and obj\ would otherwise survive. Remove every compiled artefact for
+    both configurations, leaving just empty bin\Debug / bin\Release folders and the
+    NuGet restore artifacts in obj\ (project.assets.json, project.nuget.cache,
+    *.nuget.g.props/targets). Those must survive Clean: a Build that follows Clean in
+    Visual Studio / MSBuild runs no restore, so deleting them fails with NETSDK1004.
 
-    bin\Debug and bin\Release themselves are kept (and only emptied): a terminal or
-    Explorer window may be sitting in one of them, and Windows cannot delete a folder
-    that is a process's current directory.
-
-    obj\ is emptied the same way, except for the NuGet restore artifacts
-    (project.assets.json, project.nuget.cache, *.nuget.g.props/targets).
-    Those must survive Clean: a Build that follows Clean in Visual Studio /
-    MSBuild runs no restore, so deleting them fails with NETSDK1004
-    (dotnet build masked this by restoring implicitly).
+    All files are deleted. Folders are then removed: any folder that cannot be deleted
+    because Visual Studio or Explorer holds a handle on it (RemoveDir reports
+    MSB3231 "Access to the path ... is denied") is moved out of the project tree into
+    a temporary quarantine folder instead, since Windows allows renaming open folders
+    even when it refuses to delete them. A Build after Clean recreates the folders it
+    needs. MSB3231 is demoted to a low-importance message so the move still happens
+    without failing Clean.
   -->
+  <PropertyGroup>
+    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);MSB3231</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
   <Target Name="CleanCompiledOutputs" AfterTargets="Clean">
+    <PropertyGroup>
+      <_CleanQuarantine>$([System.IO.Path]::GetTempPath())LotterySimulator-clean\$([System.Guid]::NewGuid())</_CleanQuarantine>
+    </PropertyGroup>
+    <!-- Purge leftovers from earlier cleans whose handles have since been released. -->
+    <Exec Command="if exist &quot;$([System.IO.Path]::GetTempPath())LotterySimulator-clean&quot; rmdir /s /q &quot;$([System.IO.Path]::GetTempPath())LotterySimulator-clean&quot; &gt;nul 2&gt;&amp;1"
+          IgnoreExitCode="true" />
     <ItemGroup>
-      <_BinRootFile Include="$(MSBuildProjectDirectory)\bin\*;
-                            $(MSBuildProjectDirectory)\bin\Debug\*;
-                            $(MSBuildProjectDirectory)\bin\Release\*" />
-      <_BinOtherDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin'))" Exclude="$(MSBuildProjectDirectory)\bin\Debug;$(MSBuildProjectDirectory)\bin\Release" Condition="Exists('$(MSBuildProjectDirectory)\bin')" />
-      <_BinOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Debug'))" Condition="Exists('$(MSBuildProjectDirectory)\bin\Debug')" />
-      <_BinOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Release'))" Condition="Exists('$(MSBuildProjectDirectory)\bin\Release')" />
-      <_ObjOutputDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\obj'))" Condition="Exists('$(MSBuildProjectDirectory)\obj')" />
-      <_ObjOutputFile Include="$(MSBuildProjectDirectory)\obj\*" Exclude="$(MSBuildProjectDirectory)\obj\project.assets.json;$(MSBuildProjectDirectory)\obj\project.nuget.cache;$(MSBuildProjectDirectory)\obj\*.nuget.g.props;$(MSBuildProjectDirectory)\obj\*.nuget.g.targets" Condition="Exists('$(MSBuildProjectDirectory)\obj')" />
+      <_BinFile Include="$(MSBuildProjectDirectory)\bin\**\*" Condition="Exists('$(MSBuildProjectDirectory)\bin')" />
+      <_ObjFile Include="$(MSBuildProjectDirectory)\obj\**\*"
+                Exclude="$(MSBuildProjectDirectory)\obj\project.assets.json;$(MSBuildProjectDirectory)\obj\project.nuget.cache;$(MSBuildProjectDirectory)\obj\*.nuget.g.props;$(MSBuildProjectDirectory)\obj\*.nuget.g.targets"
+                Condition="Exists('$(MSBuildProjectDirectory)\obj')" />
+      <_BinDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin'))"
+                     Exclude="$(MSBuildProjectDirectory)\bin\Debug;$(MSBuildProjectDirectory)\bin\Release"
+                     Condition="Exists('$(MSBuildProjectDirectory)\bin')" />
+      <_BinDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Debug'))"
+                     Condition="Exists('$(MSBuildProjectDirectory)\bin\Debug')" />
+      <_BinDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Release'))"
+                     Condition="Exists('$(MSBuildProjectDirectory)\bin\Release')" />
+      <_ObjDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\obj'))"
+                     Condition="Exists('$(MSBuildProjectDirectory)\obj')" />
     </ItemGroup>
-    <Delete Files="@(_BinRootFile);@(_ObjOutputFile)" />
-    <RemoveDir Directories="@(_BinOtherDirectory);@(_BinOutputDirectory);@(_ObjOutputDirectory)" />
+    <Delete Files="@(_BinFile);@(_ObjFile)" />
+    <RemoveDir Directories="@(_BinDirectory);@(_ObjDirectory)" ContinueOnError="WarnAndContinue" />
+
+    <!-- Folders locked by an open handle were not removed; move them aside instead. -->
+    <ItemGroup>
+      <_LeftoverDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin'))"
+                           Exclude="$(MSBuildProjectDirectory)\bin\Debug;$(MSBuildProjectDirectory)\bin\Release"
+                           Condition="Exists('$(MSBuildProjectDirectory)\bin')">
+        <QuarantinePrefix>bin</QuarantinePrefix>
+      </_LeftoverDirectory>
+      <_LeftoverDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Debug'))"
+                           Condition="Exists('$(MSBuildProjectDirectory)\bin\Debug')">
+        <QuarantinePrefix>debug</QuarantinePrefix>
+      </_LeftoverDirectory>
+      <_LeftoverDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\bin\Release'))"
+                           Condition="Exists('$(MSBuildProjectDirectory)\bin\Release')">
+        <QuarantinePrefix>release</QuarantinePrefix>
+      </_LeftoverDirectory>
+      <_LeftoverDirectory Include="$([System.IO.Directory]::GetDirectories('$(MSBuildProjectDirectory)\obj'))"
+                           Condition="Exists('$(MSBuildProjectDirectory)\obj')">
+        <QuarantinePrefix>obj</QuarantinePrefix>
+      </_LeftoverDirectory>
+    </ItemGroup>
+    <MakeDir Directories="$(_CleanQuarantine)" Condition="'@(_LeftoverDirectory)' != ''" />
+    <Exec Command="move /Y &quot;%(_LeftoverDirectory.FullPath)&quot; &quot;$(_CleanQuarantine)\%(_LeftoverDirectory.QuarantinePrefix)-%(Filename)%(Extension)&quot; &gt;nul 2&gt;&amp;1"
+          Condition="'@(_LeftoverDirectory)' != ''"
+          IgnoreExitCode="true" />
   </Target>
 
   <!--
     After a Clean, Visual Studio immediately runs a design-time build for IntelliSense.
-    That recreates the framework-specific output folders (bin\Release\net10.0-windows
-    and bin\Debug\net10.0-windows) even though they contain no build output. Remove
-    those empty subfolders again so a clean solution leaves bin\Debug and bin\Release
-    empty. Only the empty framework folder is removed, so real build output is untouched.
+    That recreates the framework-specific output folder (bin\Debug\net10.0-windows or
+    bin\Release\net10.0-windows) even though it contains no build output. Move that
+    empty folder aside again so a clean solution leaves bin\Debug / bin\Release empty.
+    Only an empty folder is moved, so real build output is untouched.
   -->
   <Target Name="RemoveEmptyDesignTimeOutput" AfterTargets="Compile;Build" Condition="'$(DesignTimeBuild)' == 'true'">
     <ItemGroup>
       <_DesignTimeOutputFile Include="$(OutputPath)**\*" />
     </ItemGroup>
-    <RemoveDir Directories="$(OutputPath)" Condition="'@(_DesignTimeOutputFile)' == ''" />
+    <ItemGroup>
+      <_EmptyDesignTimeOutput Include="$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\$(OutputPath)').TrimEnd('\'))"
+                              Condition="'@(_DesignTimeOutputFile)' == '' and Exists('$(MSBuildProjectDirectory)\$(OutputPath)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_DesignTimeQuarantine>$([System.IO.Path]::GetTempPath())LotterySimulator-clean\dts\$([System.Guid]::NewGuid())</_DesignTimeQuarantine>
+    </PropertyGroup>
+    <MakeDir Directories="$(_DesignTimeQuarantine)" Condition="'@(_EmptyDesignTimeOutput)' != ''" />
+    <Exec Command="move /Y &quot;%(_EmptyDesignTimeOutput.FullPath)&quot; &quot;$(_DesignTimeQuarantine)\%(Filename)%(Extension)&quot; &gt;nul 2&gt;&amp;1"
+          Condition="'@(_EmptyDesignTimeOutput)' != ''"
+          IgnoreExitCode="true" />
   </Target>
 
 </Project>

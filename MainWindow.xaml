@@ -1,6 +1,7 @@
 ﻿<Window x:Class="LotterySimulator.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:LotterySimulator"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
@@ -356,13 +357,13 @@
             </StackPanel>
         </Grid>
 
-        <!-- Winning numbers + ticket generator: separate cards in a WrapPanel, so the
-             ticket generator wraps below the winning numbers instead of being cut
-             off when the window is narrowed. -->
-        <WrapPanel Grid.Row="1" Margin="0,0,0,14">
+        <!-- Winning numbers + ticket generator: side by side when the window is wide
+             enough (same height, equal width), and stacked full-width below that. -->
+        <controls:StretchWrapPanel Grid.Row="1" Margin="0,0,0,14"
+                                   ItemMinWidth="560" Spacing="14">
             <Border Background="{StaticResource CardBrush}"
                     BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                    CornerRadius="14" Padding="22,18" Margin="0,0,14,14">
+                    CornerRadius="14" Padding="22,18">
                 <!-- Winning numbers -->
                 <StackPanel>
                     <Grid>
@@ -543,13 +544,10 @@
                 </StackPanel>
             </Border>
 
-            <!-- Ticket generator for the game currently selected in the simulator.
-                 MinWidth fits its controls without clipping; MaxWidth caps its
-                 desired width so the WrapPanel can sit it beside the winning numbers. -->
+            <!-- Ticket generator for the game currently selected in the simulator. -->
             <Border Background="{StaticResource CardBrush}"
                     BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
-                    CornerRadius="14" Padding="22,18" Margin="0,0,14,0"
-                    MinWidth="300">
+                    CornerRadius="14" Padding="22,18">
                 <StackPanel>
                     <Grid>
                         <TextBlock Text="TICKET GENERATOR" Style="{StaticResource SectionLabelStyle}"
@@ -564,7 +562,7 @@
                                     Margin="0,10,0,0" />
                 </StackPanel>
             </Border>
-        </WrapPanel>
+        </controls:StretchWrapPanel>
 
         <!-- Controls and stats -->
         <Border Grid.Row="2" Background="{StaticResource CardBrush}"
@@ -612,17 +610,18 @@
                                VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 </Grid>
 
-                <!-- Stat cards: wrap so they stay nicely aligned at any window width. -->
-                <WrapPanel Grid.Row="2" Margin="0,16,0,0" ItemWidth="250" ItemHeight="95">
+                <!-- Stat cards: rows fill the panel width and share equal heights. -->
+                <controls:StretchWrapPanel Grid.Row="2" Margin="0,16,0,0"
+                                           ItemMinWidth="240" ItemMinHeight="82" Spacing="10">
                     <Border Background="{StaticResource InsetBrush}" BorderBrush="#1B2436"
-                            BorderThickness="1" CornerRadius="10" Padding="15,11" Margin="0,0,10,10">
+                            BorderThickness="1" CornerRadius="10" Padding="15,11">
                         <StackPanel>
                             <TextBlock Text="TICKETS PLAYED" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock Text="{Binding TicketsText}" Style="{StaticResource StatValueStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InsetBrush}" BorderBrush="#1B2436"
-                            BorderThickness="1" CornerRadius="10" Padding="15,11" Margin="0,0,10,10">
+                            BorderThickness="1" CornerRadius="10" Padding="15,11">
                         <StackPanel>
                             <TextBlock Text="RATE / ELAPSED" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock Text="{Binding ProgressDetailText}" Style="{StaticResource StatValueStyle}"
@@ -630,7 +629,7 @@
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InsetBrush}" BorderBrush="#1B2436"
-                            BorderThickness="1" CornerRadius="10" Padding="15,11" Margin="0,0,0,10">
+                            BorderThickness="1" CornerRadius="10" Padding="15,11">
                         <StackPanel>
                             <TextBlock Text="TOTAL PAYOUT" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock Text="{Binding TotalPayoutText}" Style="{StaticResource StatValueStyle}"
@@ -638,14 +637,14 @@
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InsetBrush}" BorderBrush="#1B2436"
-                            BorderThickness="1" CornerRadius="10" Padding="15,11" Margin="0,0,10,0">
+                            BorderThickness="1" CornerRadius="10" Padding="15,11">
                         <StackPanel>
                             <TextBlock Text="COST / TICKET" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock Text="{Binding TicketPriceText}" Style="{StaticResource StatValueStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Background="{StaticResource InsetBrush}" BorderBrush="#1B2436"
-                            BorderThickness="1" CornerRadius="10" Padding="15,11" Margin="0,0,10,0">
+                            BorderThickness="1" CornerRadius="10" Padding="15,11">
                         <StackPanel>
                             <TextBlock Text="TOTAL COST" Style="{StaticResource StatLabelStyle}" />
                             <TextBlock Text="{Binding TotalSpendText}" Style="{StaticResource StatValueStyle}" />
@@ -659,7 +658,7 @@
                                        Foreground="{Binding NetBrush}" />
                         </StackPanel>
                     </Border>
-                </WrapPanel>
+                </controls:StretchWrapPanel>
             </Grid>
         </Border>
 
